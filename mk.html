@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple JS Game</title>
+    <style>
+        * {
+            padding: 0;
+            margin: 0;
+        }
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            font-family: Arial, sans-serif;
+            background-color: #f0f0f0;
+        }
+        #game {
+            width: 500px;
+            height: 200px;
+            border-bottom: 2px solid #555;
+            background-color: white;
+            overflow: hidden;
+            position: relative;
+        }
+        #character {
+            width: 20px;
+            height: 50px;
+            background-color: #e74c3c;
+            position: absolute;
+            top: 150px;
+            left: 50px;
+        }
+        #block {
+            width: 20px;
+            height: 20px;
+            background-color: #2980b9;
+            position: absolute;
+            top: 180px;
+            left: 480px;
+            animation: blockMove 1.5s infinite linear;
+        }
+        .animate {
+            animation: jump 0.5s linear;
+        }
+        @keyframes blockMove {
+            0% { left: 500px; }
+            100% { left: -20px; }
+        }
+        @keyframes jump {
+            0% { top: 150px; }
+            30% { top: 100px; }
+            70% { top: 100px; }
+            100% { top: 150px; }
+        }
+        h2 { margin-bottom: 10px; }
+        p { margin-top: 10px; color: #666; }
+    </style>
+</head>
+<body>
+
+    <h2>Score: <span id="scoreSpan">0</span></h2>
+    <div id="game" onclick="jump()">
+        <div id="character"></div>
+        <div id="block"></div>
+    </div>
+    <p>Press <b>Space</b> or <b>Tap/Click</b> to Jump</p>
+
+    <script>
+        const character = document.getElementById("character");
+        const block = document.getElementById("block");
+        const scoreSpan = document.getElementById("scoreSpan");
+        let score = 0;
+
+        function jump() {
+            if (character.classList != "animate") {
+                character.classList.add("animate");
+                setTimeout(function() {
+                    character.classList.remove("animate");
+                }, 500);
+            }
+        }
+
+        let checkDead = setInterval(function() {
+            let characterTop = parseInt(window.getComputedStyle(character).getPropertyValue("top"));
+            let blockLeft = parseInt(window.getComputedStyle(block).getPropertyValue("left"));
+
+            // Collision Detection logic
+            if (blockLeft < 70 && blockLeft > 50 && characterTop >= 130) {
+                block.style.animation = "none";
+                block.style.display = "none";
+                alert("Game Over! Score: " + Math.floor(score/10));
+                location.reload();
+            } else {
+                score++;
+                scoreSpan.innerHTML = Math.floor(score/10);
+            }
+        }, 10);
+
+        document.addEventListener("keydown", (event) => {
+            if (event.code === "Space") jump();
+        });
+    </script>
+</body>
+</html>
